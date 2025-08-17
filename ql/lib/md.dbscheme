@@ -1,0 +1,483 @@
+// CodeQL database schema for MD
+// Automatically generated from the tree-sitter grammar; do not edit
+
+/*- Files and folders -*/
+
+/**
+ * The location of an element.
+ * The location spans column `startcolumn` of line `startline` to
+ * column `endcolumn` of line `endline` in file `file`.
+ * For more information, see
+ * [Locations](https://codeql.github.com/docs/writing-codeql-queries/providing-locations-in-codeql-queries/).
+ */
+locations_default(
+  unique int id: @location_default,
+  int file: @file ref,
+  int beginLine: int ref,
+  int beginColumn: int ref,
+  int endLine: int ref,
+  int endColumn: int ref
+);
+
+files(
+  unique int id: @file,
+  string name: string ref
+);
+
+folders(
+  unique int id: @folder,
+  string name: string ref
+);
+
+@container = @file | @folder
+
+containerparent(
+  int parent: @container ref,
+  unique int child: @container ref
+);
+
+/*- Empty location -*/
+
+empty_location(
+  int location: @location_default ref
+);
+
+/*- Source location prefix -*/
+
+/**
+ * The source location of the snapshot.
+ */
+sourceLocationPrefix(string prefix : string ref);
+
+/*- Diagnostic messages -*/
+
+diagnostics(
+  unique int id: @diagnostic,
+  int severity: int ref,
+  string error_tag: string ref,
+  string error_message: string ref,
+  string full_error_message: string ref,
+  int location: @location_default ref
+);
+
+/*- Diagnostic messages: severity -*/
+
+case @diagnostic.severity of
+  10 = @diagnostic_debug
+| 20 = @diagnostic_info
+| 30 = @diagnostic_warning
+| 40 = @diagnostic_error
+;
+
+/*- YAML -*/
+
+#keyset[parent, idx]
+yaml (unique int id: @yaml_node,
+      int kind: int ref,
+      int parent: @yaml_node_parent ref,
+      int idx: int ref,
+      string tag: string ref,
+      string tostring: string ref);
+
+case @yaml_node.kind of
+  0 = @yaml_scalar_node
+| 1 = @yaml_mapping_node
+| 2 = @yaml_sequence_node
+| 3 = @yaml_alias_node
+;
+
+@yaml_collection_node = @yaml_mapping_node | @yaml_sequence_node;
+
+@yaml_node_parent = @yaml_collection_node | @file;
+
+yaml_anchors (unique int node: @yaml_node ref,
+              string anchor: string ref);
+
+yaml_aliases (unique int alias: @yaml_alias_node ref,
+              string target: string ref);
+
+yaml_scalars (unique int scalar: @yaml_scalar_node ref,
+              int style: int ref,
+              string value: string ref);
+
+yaml_errors (unique int id: @yaml_error,
+             string message: string ref);
+
+yaml_locations(unique int locatable: @yaml_locatable ref,
+             int location: @location_default ref);
+
+@yaml_locatable = @yaml_node | @yaml_error;
+
+/*- Database metadata -*/
+databaseMetadata(
+  string metadataKey: string ref,
+  string value: string ref
+);
+
+overlayChangedFiles(
+  string path: string ref
+);
+
+/*- MD dbscheme -*/
+md_atx_heading_heading_content(
+  unique int md_atx_heading: @md_atx_heading ref,
+  unique int heading_content: @md_inline ref
+);
+
+@md_atx_heading_child_type = @md_token_atx_h1_marker | @md_token_atx_h2_marker | @md_token_atx_h3_marker | @md_token_atx_h4_marker | @md_token_atx_h5_marker | @md_token_atx_h6_marker | @md_token_block_continuation
+
+#keyset[md_atx_heading, index]
+md_atx_heading_child(
+  int md_atx_heading: @md_atx_heading ref,
+  int index: int ref,
+  unique int child: @md_atx_heading_child_type ref
+);
+
+md_atx_heading_def(
+  unique int id: @md_atx_heading
+);
+
+@md_block_quote_child_type = @md_block_quote | @md_fenced_code_block | @md_html_block | @md_indented_code_block | @md_link_reference_definition | @md_list | @md_paragraph | @md_pipe_table | @md_section | @md_setext_heading | @md_thematic_break | @md_token_block_continuation | @md_token_block_quote_marker
+
+#keyset[md_block_quote, index]
+md_block_quote_child(
+  int md_block_quote: @md_block_quote ref,
+  int index: int ref,
+  unique int child: @md_block_quote_child_type ref
+);
+
+md_block_quote_def(
+  unique int id: @md_block_quote
+);
+
+#keyset[md_code_fence_content, index]
+md_code_fence_content_child(
+  int md_code_fence_content: @md_code_fence_content ref,
+  int index: int ref,
+  unique int child: @md_token_block_continuation ref
+);
+
+md_code_fence_content_def(
+  unique int id: @md_code_fence_content
+);
+
+@md_document_child_type = @md_section | @md_token_minus_metadata | @md_token_plus_metadata
+
+#keyset[md_document, index]
+md_document_child(
+  int md_document: @md_document ref,
+  int index: int ref,
+  unique int child: @md_document_child_type ref
+);
+
+md_document_def(
+  unique int id: @md_document
+);
+
+@md_fenced_code_block_child_type = @md_code_fence_content | @md_info_string | @md_token_block_continuation | @md_token_fenced_code_block_delimiter
+
+#keyset[md_fenced_code_block, index]
+md_fenced_code_block_child(
+  int md_fenced_code_block: @md_fenced_code_block ref,
+  int index: int ref,
+  unique int child: @md_fenced_code_block_child_type ref
+);
+
+md_fenced_code_block_def(
+  unique int id: @md_fenced_code_block
+);
+
+#keyset[md_html_block, index]
+md_html_block_child(
+  int md_html_block: @md_html_block ref,
+  int index: int ref,
+  unique int child: @md_token_block_continuation ref
+);
+
+md_html_block_def(
+  unique int id: @md_html_block
+);
+
+#keyset[md_indented_code_block, index]
+md_indented_code_block_child(
+  int md_indented_code_block: @md_indented_code_block ref,
+  int index: int ref,
+  unique int child: @md_token_block_continuation ref
+);
+
+md_indented_code_block_def(
+  unique int id: @md_indented_code_block
+);
+
+@md_info_string_child_type = @md_language | @md_token_backslash_escape | @md_token_entity_reference | @md_token_numeric_character_reference
+
+#keyset[md_info_string, index]
+md_info_string_child(
+  int md_info_string: @md_info_string ref,
+  int index: int ref,
+  unique int child: @md_info_string_child_type ref
+);
+
+md_info_string_def(
+  unique int id: @md_info_string
+);
+
+#keyset[md_inline, index]
+md_inline_child(
+  int md_inline: @md_inline ref,
+  int index: int ref,
+  unique int child: @md_token_block_continuation ref
+);
+
+md_inline_def(
+  unique int id: @md_inline
+);
+
+@md_language_child_type = @md_token_backslash_escape | @md_token_entity_reference | @md_token_numeric_character_reference
+
+#keyset[md_language, index]
+md_language_child(
+  int md_language: @md_language ref,
+  int index: int ref,
+  unique int child: @md_language_child_type ref
+);
+
+md_language_def(
+  unique int id: @md_language
+);
+
+@md_link_destination_child_type = @md_token_backslash_escape | @md_token_entity_reference | @md_token_numeric_character_reference
+
+#keyset[md_link_destination, index]
+md_link_destination_child(
+  int md_link_destination: @md_link_destination ref,
+  int index: int ref,
+  unique int child: @md_link_destination_child_type ref
+);
+
+md_link_destination_def(
+  unique int id: @md_link_destination
+);
+
+@md_link_label_child_type = @md_token_backslash_escape | @md_token_block_continuation | @md_token_entity_reference | @md_token_numeric_character_reference
+
+#keyset[md_link_label, index]
+md_link_label_child(
+  int md_link_label: @md_link_label ref,
+  int index: int ref,
+  unique int child: @md_link_label_child_type ref
+);
+
+md_link_label_def(
+  unique int id: @md_link_label
+);
+
+@md_link_reference_definition_child_type = @md_link_destination | @md_link_label | @md_link_title | @md_token_block_continuation
+
+#keyset[md_link_reference_definition, index]
+md_link_reference_definition_child(
+  int md_link_reference_definition: @md_link_reference_definition ref,
+  int index: int ref,
+  unique int child: @md_link_reference_definition_child_type ref
+);
+
+md_link_reference_definition_def(
+  unique int id: @md_link_reference_definition
+);
+
+@md_link_title_child_type = @md_token_backslash_escape | @md_token_block_continuation | @md_token_entity_reference | @md_token_numeric_character_reference
+
+#keyset[md_link_title, index]
+md_link_title_child(
+  int md_link_title: @md_link_title ref,
+  int index: int ref,
+  unique int child: @md_link_title_child_type ref
+);
+
+md_link_title_def(
+  unique int id: @md_link_title
+);
+
+#keyset[md_list, index]
+md_list_child(
+  int md_list: @md_list ref,
+  int index: int ref,
+  unique int child: @md_list_item ref
+);
+
+md_list_def(
+  unique int id: @md_list
+);
+
+@md_list_item_child_type = @md_block_quote | @md_fenced_code_block | @md_html_block | @md_indented_code_block | @md_link_reference_definition | @md_list | @md_paragraph | @md_pipe_table | @md_section | @md_setext_heading | @md_thematic_break | @md_token_block_continuation | @md_token_list_marker_dot | @md_token_list_marker_minus | @md_token_list_marker_parenthesis | @md_token_list_marker_plus | @md_token_list_marker_star | @md_token_task_list_marker_checked | @md_token_task_list_marker_unchecked
+
+#keyset[md_list_item, index]
+md_list_item_child(
+  int md_list_item: @md_list_item ref,
+  int index: int ref,
+  unique int child: @md_list_item_child_type ref
+);
+
+md_list_item_def(
+  unique int id: @md_list_item
+);
+
+@md_paragraph_child_type = @md_inline | @md_token_block_continuation
+
+#keyset[md_paragraph, index]
+md_paragraph_child(
+  int md_paragraph: @md_paragraph ref,
+  int index: int ref,
+  unique int child: @md_paragraph_child_type ref
+);
+
+md_paragraph_def(
+  unique int id: @md_paragraph
+);
+
+@md_pipe_table_child_type = @md_pipe_table_delimiter_row | @md_pipe_table_header | @md_pipe_table_row | @md_token_block_continuation
+
+#keyset[md_pipe_table, index]
+md_pipe_table_child(
+  int md_pipe_table: @md_pipe_table ref,
+  int index: int ref,
+  unique int child: @md_pipe_table_child_type ref
+);
+
+md_pipe_table_def(
+  unique int id: @md_pipe_table
+);
+
+@md_pipe_table_delimiter_cell_child_type = @md_token_pipe_table_align_left | @md_token_pipe_table_align_right
+
+#keyset[md_pipe_table_delimiter_cell, index]
+md_pipe_table_delimiter_cell_child(
+  int md_pipe_table_delimiter_cell: @md_pipe_table_delimiter_cell ref,
+  int index: int ref,
+  unique int child: @md_pipe_table_delimiter_cell_child_type ref
+);
+
+md_pipe_table_delimiter_cell_def(
+  unique int id: @md_pipe_table_delimiter_cell
+);
+
+#keyset[md_pipe_table_delimiter_row, index]
+md_pipe_table_delimiter_row_child(
+  int md_pipe_table_delimiter_row: @md_pipe_table_delimiter_row ref,
+  int index: int ref,
+  unique int child: @md_pipe_table_delimiter_cell ref
+);
+
+md_pipe_table_delimiter_row_def(
+  unique int id: @md_pipe_table_delimiter_row
+);
+
+#keyset[md_pipe_table_header, index]
+md_pipe_table_header_child(
+  int md_pipe_table_header: @md_pipe_table_header ref,
+  int index: int ref,
+  unique int child: @md_token_pipe_table_cell ref
+);
+
+md_pipe_table_header_def(
+  unique int id: @md_pipe_table_header
+);
+
+#keyset[md_pipe_table_row, index]
+md_pipe_table_row_child(
+  int md_pipe_table_row: @md_pipe_table_row ref,
+  int index: int ref,
+  unique int child: @md_token_pipe_table_cell ref
+);
+
+md_pipe_table_row_def(
+  unique int id: @md_pipe_table_row
+);
+
+@md_section_child_type = @md_atx_heading | @md_block_quote | @md_fenced_code_block | @md_html_block | @md_indented_code_block | @md_link_reference_definition | @md_list | @md_paragraph | @md_pipe_table | @md_section | @md_setext_heading | @md_thematic_break | @md_token_block_continuation
+
+#keyset[md_section, index]
+md_section_child(
+  int md_section: @md_section ref,
+  int index: int ref,
+  unique int child: @md_section_child_type ref
+);
+
+md_section_def(
+  unique int id: @md_section
+);
+
+@md_setext_heading_child_type = @md_token_block_continuation | @md_token_setext_h1_underline | @md_token_setext_h2_underline
+
+#keyset[md_setext_heading, index]
+md_setext_heading_child(
+  int md_setext_heading: @md_setext_heading ref,
+  int index: int ref,
+  unique int child: @md_setext_heading_child_type ref
+);
+
+md_setext_heading_def(
+  unique int id: @md_setext_heading,
+  int heading_content: @md_paragraph ref
+);
+
+md_thematic_break_child(
+  unique int md_thematic_break: @md_thematic_break ref,
+  unique int child: @md_token_block_continuation ref
+);
+
+md_thematic_break_def(
+  unique int id: @md_thematic_break
+);
+
+md_tokeninfo(
+  unique int id: @md_token,
+  int kind: int ref,
+  string value: string ref
+);
+
+case @md_token.kind of
+  0 = @md_reserved_word
+| 1 = @md_token_atx_h1_marker
+| 2 = @md_token_atx_h2_marker
+| 3 = @md_token_atx_h3_marker
+| 4 = @md_token_atx_h4_marker
+| 5 = @md_token_atx_h5_marker
+| 6 = @md_token_atx_h6_marker
+| 7 = @md_token_backslash_escape
+| 8 = @md_token_block_continuation
+| 9 = @md_token_block_quote_marker
+| 10 = @md_token_entity_reference
+| 11 = @md_token_fenced_code_block_delimiter
+| 12 = @md_token_list_marker_dot
+| 13 = @md_token_list_marker_minus
+| 14 = @md_token_list_marker_parenthesis
+| 15 = @md_token_list_marker_plus
+| 16 = @md_token_list_marker_star
+| 17 = @md_token_minus_metadata
+| 18 = @md_token_numeric_character_reference
+| 19 = @md_token_pipe_table_align_left
+| 20 = @md_token_pipe_table_align_right
+| 21 = @md_token_pipe_table_cell
+| 22 = @md_token_plus_metadata
+| 23 = @md_token_setext_h1_underline
+| 24 = @md_token_setext_h2_underline
+| 25 = @md_token_task_list_marker_checked
+| 26 = @md_token_task_list_marker_unchecked
+;
+
+
+@md_ast_node = @md_atx_heading | @md_block_quote | @md_code_fence_content | @md_document | @md_fenced_code_block | @md_html_block | @md_indented_code_block | @md_info_string | @md_inline | @md_language | @md_link_destination | @md_link_label | @md_link_reference_definition | @md_link_title | @md_list | @md_list_item | @md_paragraph | @md_pipe_table | @md_pipe_table_delimiter_cell | @md_pipe_table_delimiter_row | @md_pipe_table_header | @md_pipe_table_row | @md_section | @md_setext_heading | @md_thematic_break | @md_token
+
+md_ast_node_location(
+  unique int node: @md_ast_node ref,
+  int loc: @location_default ref
+);
+
+#keyset[parent, parent_index]
+md_ast_node_parent(
+  unique int node: @md_ast_node ref,
+  int parent: @md_ast_node ref,
+  int parent_index: int ref
+);
+

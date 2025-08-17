@@ -1,0 +1,13 @@
+---
+library: true
+warnOnImplicitThis: false
+name: kevinvandervlist/md-all
+version: 0.0.1
+dependencies:
+  codeql/util: ^0.1.2
+  codeql/yaml: ^0.1.2
+dbscheme: md.dbscheme
+extractor: md
+upgrades: upgrades
+groups:
+ - md

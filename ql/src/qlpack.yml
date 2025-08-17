@@ -1,0 +1,9 @@
+name: kevinvandervlist/md-queries
+version: 0.0.1
+groups: 
+  - md
+  - queries
+dependencies:
+  kevinvandervlist/md-all: ${workspace}
+extractor: md
+

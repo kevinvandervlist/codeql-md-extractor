@@ -1,0 +1,19 @@
+[package]
+name = "codeql-extractor-md"
+version = "0.0.1"
+authors = ["Kevin van der Vlist"]
+edition = "2018"
+
+[dependencies]
+# TreeSitter Grammars
+tree-sitter = "0.25.8"
+tree-sitter-md = { git = "https://github.com/tree-sitter-grammars/tree-sitter-markdown"}
+
+codeql-extractor = { git = "https://github.com/github/codeql" }
+
+flate2 = "1.1"
+clap = { version = "4.5", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3.19", features = ["env-filter"] }
+rayon = "1.10.0"
+regex = "1.11.1"
